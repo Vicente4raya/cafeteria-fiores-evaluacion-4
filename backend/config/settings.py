@@ -92,10 +92,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Base de datos: DATABASE_URL (PostgreSQL en Render). Si no existe, SQLite local.
+# Base de datos: DATABASE_URL (PostgreSQL en Render). Si no existe o está vacía, SQLite local.
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600
+    "default": dj_database_url.parse(
+        os.environ.get("DATABASE_URL") or f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600
     )
 }
 
