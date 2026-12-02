@@ -9,7 +9,7 @@
 |---|---|---|---|
 | 1 | Calcular qué puntaje necesito para un 6,7 según la rúbrica | Necesito 96 de 100 puntos y qué criterios conviene asegurar | **Aceptado** |
 | 2 | Construir el proyecto (sin haberle pasado todavía el enunciado) | Una tienda de tecnología genérica con Django + React | **Descartado**: no correspondía a la Cafetería Fiores (ver error 1) |
-| 3 | Rehacer el proyecto con el PDF del enunciado | API con DRF y JWT, catálogo, pedidos con reglas, front React con roles | **Aceptado con correcciones** (errores 4 a 7); los errores 2 y 3 venían de la primera versión y los revisé para que no se repitieran |
+| 3 | Rehacer el proyecto con el PDF del enunciado | API con DRF y JWT, catálogo, pedidos con reglas, front React con roles | **Aceptado con correcciones** (errores 4 a 8); los errores 2 y 3 venían de la primera versión y los revisé para que no se repitieran |
 | 4 | Datos de prueba | Comando `cargar_datos`: 5 categorías, 22 productos (2 sin stock y 2 no disponibles), 1 encargado y 2 clientes | **Aceptado** |
 | 5 | Pruebas automáticas de cada regla | 25 pruebas con Django `APITestCase`, simulando la hora actual | **Aceptado** |
 | 6 | Prueba de punta a punta en el navegador | Script con 24 comprobaciones (login, carrito, pedido, roles, renovación de token, 409…) | **Aceptado**; reveló los errores 5 y 7 |
@@ -58,9 +58,14 @@
 - **Qué pasó:** al crear un producto sin categoría, bajo el campo salía el mensaje por defecto de DRF, "Este campo no puede ser nulo.", que no le dice al encargado qué hacer.
 - **Cómo lo resolví:** configuré `error_messages` para que diga "Selecciona una categoría.".
 
+### Error 8 — El proyecto no arrancaba siguiendo el README
+- **Qué pasó:** al hacer una instalación limpia (clonar el repositorio, copiar `.env.example` a `.env` y ejecutar `migrate`), Django falló con *"settings.DATABASES is improperly configured"*. El `.env.example` trae `DATABASE_URL=` vacío, y la configuración trataba ese texto vacío como una URL válida en vez de usar SQLite.
+- **Cómo lo detecté:** probando el proyecto desde cero en un entorno nuevo, como lo haría el docente.
+- **Cómo lo resolví:** ahora `settings.py` usa SQLite cuando `DATABASE_URL` no existe **o está vacía**. Repetí la instalación limpia: migraciones, datos de prueba y las 25 pruebas pasan.
+
 ## 3. Análisis crítico
 - **La IA no conoce el contexto si no se lo doy.** El error más caro (el 1) vino de pedir sin entregar el enunciado. Desde entonces le pasé siempre el requerimiento exacto.
 - **"Funciona" no basta: tiene que poder explicarse.** El error 4 no era un bug, pero en la defensa tengo que explicar y modificar el código, así que preferí la versión simple.
-- **Las pruebas atrapan lo que la revisión a ojo no ve.** Los errores 5 y 7 aparecieron recién al usar la aplicación en un navegador. Las 25 pruebas de la API me dan confianza para hacer cambios sin romper reglas.
+- **Las pruebas atrapan lo que la revisión a ojo no ve.** Los errores 5 y 7 aparecieron recién al usar la aplicación en un navegador, y el 8 al instalar el proyecto desde cero. Las 25 pruebas de la API me dan confianza para hacer cambios sin romper reglas.
 - **La seguridad va en la API.** Comprobé que el cliente no puede ver pedidos ajenos (404) ni modificar el catálogo (403), aunque el front esconda esos botones.
 - **Lo que hice yo:** revisar contra el enunciado, decidir qué aceptar o descartar, desplegar con mis cuentas y preparar la defensa con el proyecto B.
