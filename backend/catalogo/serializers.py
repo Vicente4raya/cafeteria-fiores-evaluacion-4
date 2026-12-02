@@ -35,6 +35,13 @@ class ProductoSerializer(serializers.ModelSerializer):
             "id", "codigo", "nombre", "descripcion", "precio", "stock",
             "disponible", "agotado", "categoria", "categoria_nombre",
         ]
+        mensaje_categoria = "Selecciona una categoría."
+        extra_kwargs = {
+            "categoria": {"error_messages": {
+                "null": mensaje_categoria, "required": mensaje_categoria,
+                "does_not_exist": "La categoría no existe.", "incorrect_type": mensaje_categoria,
+            }},
+        }
 
     # --- Validaciones por campo (RF-03). Si fallan, la API responde 400 con {"campo": ["mensaje"]} ---
 
