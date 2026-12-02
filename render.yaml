@@ -1,0 +1,32 @@
+# Blueprint de Render: crea la base PostgreSQL y el servicio web de la API.
+# Render > New > Blueprint > elegir este repositorio.
+databases:
+  - name: fiores-db
+    plan: free
+
+services:
+  - type: web
+    name: fiores-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application
+    healthCheckPath: /admin/login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fiores-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true          # Render la genera; nunca queda en el repositorio
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false                  # completar con la URL de Netlify, ej: https://cafeteria-fiores.netlify.app
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false                  # completar con la URL de la API, ej: https://fiores-api.onrender.com

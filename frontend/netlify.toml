@@ -1,0 +1,10 @@
+# Netlify: base = frontend
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# RF-07: al recargar cualquier ruta de React se entrega index.html (sin 404)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
