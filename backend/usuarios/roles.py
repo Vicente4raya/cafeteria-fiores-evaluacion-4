@@ -6,7 +6,10 @@ Cualquier otro usuario es "cliente".
 """
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
+
 GRUPO_ENCARGADO = "encargado"
+GRUPO_BARISTA = "barista"
+BARISTA = "barista"
 ENCARGADO = "encargado"
 CLIENTE = "cliente"
 
@@ -15,8 +18,20 @@ def es_encargado(user):
     return bool(user and user.is_authenticated and user.groups.filter(name=GRUPO_ENCARGADO).exists())
 
 
+def es_barista(user):
+    return bool(user and user.is_authenticated and user.groups.filter(name=GRUPO_BARISTA).exists())
+
+
+def gestiona_pedidos(user):
+    return es_encargado(user) or es_barista(user)
+
+
 def rol_de(user):
-    return ENCARGADO if es_encargado(user) else CLIENTE
+    if es_encargado(user):
+        return ENCARGADO 
+    if es_barista(user):
+        return BARISTA
+    return CLIENTE
 
 
 class EsEncargado(BasePermission):
@@ -26,6 +41,12 @@ class EsEncargado(BasePermission):
         return es_encargado(request.user)
 
 
+class GestionaPedidos(BasePermission):
+    message = "Solo el encargado o el barista pueden realizar esta acción."
+
+    def has_permission(self, request, view):
+        return gestiona_pedidos(request.user)
+    
 class EsCliente(BasePermission):
     message = "Solo un cliente puede realizar esta acción."
 

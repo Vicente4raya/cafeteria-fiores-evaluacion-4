@@ -9,7 +9,6 @@ from django.contrib.auth.models import Group, User
 from django.core.management.base import BaseCommand
 
 from catalogo.models import Categoria, Producto
-from usuarios.roles import GRUPO_ENCARGADO
 
 CATEGORIAS = {
     "Cafés": "Preparaciones con café de grano",
@@ -46,12 +45,12 @@ PRODUCTOS = [
 ]
 
 USUARIOS = [
-    # (usuario, contraseña, nombre, apellido, es_encargado)
-    ("encargado", "Encargado123!", "Elena", "Fiores", True),
-    ("cliente1", "Cliente123!", "Camila", "Rojas", False),
-    ("cliente2", "Cliente123!", "Diego", "Muñoz", False),
+    # (usuario, contraseña, nombre, apellido, grupo o None si es cliente)
+    ("encargado", "Encargado123!", "Elena", "Fiores", "encargado"),
+    ("barista", "Barista123!", "Bruno", "Pérez", "barista"),
+    ("cliente1", "Cliente123!", "Camila", "Rojas", None),
+    ("cliente2", "Cliente123!", "Diego", "Muñoz", None),
 ]
-
 
 class Command(BaseCommand):
     help = "Carga categorías, productos y usuarios de prueba."
@@ -68,15 +67,16 @@ class Command(BaseCommand):
                           "stock": stock, "disponible": disponible},
             )
 
-        grupo, _ = Group.objects.get_or_create(name=GRUPO_ENCARGADO)
-        for username, clave, nombre, apellido, encargado in USUARIOS:
+
+        for username, clave, nombre, apellido, nombre_grupo in USUARIOS:
             user, creado = User.objects.get_or_create(
                 username=username, defaults={"first_name": nombre, "last_name": apellido}
             )
             if creado:
                 user.set_password(clave)
                 user.save()
-            if encargado:
+            if nombre_grupo:
+                grupo, _ = Group.objects.get_or_create(name=nombre_grupo)
                 user.groups.add(grupo)
 
         self.stdout.write(self.style.SUCCESS(

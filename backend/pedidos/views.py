@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from catalogo.models import Producto
-from usuarios.roles import EsCliente, EsEncargado, es_encargado
+from usuarios.roles import EsCliente, GestionaPedidos, gestiona_pedidos
 
 from .models import Pedido
 from .serializers import CrearPedidoSerializer, PedidoSerializer
@@ -26,13 +26,13 @@ class PedidoViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin,
         if self.action in ("create", "cancelar"):
             return [EsCliente()]
         if self.action == "avanzar":
-            return [EsEncargado()]
+            return [GestionaPedidos()]
         return [IsAuthenticated()]
 
     def get_queryset(self):
         qs = Pedido.objects.select_related("cliente").prefetch_related("detalles__producto")
         usuario = self.request.user
-        if es_encargado(usuario):
+        if gestiona_pedidos(usuario):
             qs = qs.filter(fecha=timezone.localdate())  # pedidos del día
         else:
             # Clave de la seguridad: el cliente solo "ve" sus pedidos. Uno ajeno no está
