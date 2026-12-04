@@ -10,9 +10,8 @@ services:
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: ./build.sh
+    buildCommand: bash build.sh
     startCommand: gunicorn config.wsgi:application
-    healthCheckPath: /admin/login/
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
