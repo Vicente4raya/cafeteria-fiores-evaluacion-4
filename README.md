@@ -7,8 +7,8 @@ Back end con Django REST Framework y JWT (SimpleJWT); front end en React (Vite).
 
 | Parte | URL |
 |---|---|
-| Front end (Netlify) | `https://COMPLETAR.netlify.app` |
-| API (Render) | `https://COMPLETAR.onrender.com/api/` |
+| Front end (Netlify) | https://cafeteria-fiores-ev4.netlify.app |
+| API (Render) | https://fiores-api.onrender.com/api/ |
 
 > En el plan gratuito de Render la API se suspende tras ~15 minutos sin uso: la primera petición puede tardar cerca de un minuto en responder.
 
@@ -141,8 +141,15 @@ curl https://<api>/api/me/ -H "Authorization: Bearer <access>"
 3. Cuando tengas la URL de Netlify, completa en Render `CORS_ALLOWED_ORIGINS=https://<tu-sitio>.netlify.app` y `CSRF_TRUSTED_ORIGINS=https://<tu-api>.onrender.com`.
 
 **Front end en Netlify**
-1. **Add new site → Import from GitHub**, con *Base directory* `frontend` (lee `netlify.toml`).
-2. Variable de entorno `VITE_API_URL=https://<tu-api>.onrender.com/api` y vuelve a desplegar.
+Opción A (la usada en este despliegue): compilar con la URL de la API y subir el resultado.
+```bash
+cd frontend
+# Windows PowerShell: $env:VITE_API_URL="https://fiores-api.onrender.com/api"; npm run build
+VITE_API_URL=https://fiores-api.onrender.com/api npm run build
+```
+Luego, en Netlify, arrastrar la carpeta `frontend/dist` (o un .zip de su contenido) en **Add new project → Deploy manually**.
+
+Opción B: **Import from GitHub**, con *Base directory* `frontend` (lee `netlify.toml`) y la variable de entorno `VITE_API_URL=https://<tu-api>.onrender.com/api`.
 3. `netlify.toml` y `public/_redirects` hacen que recargar cualquier ruta (por ejemplo `/mis-pedidos`) cargue bien. Para Vercel está `vercel.json`.
 
 ## Convención de commits
